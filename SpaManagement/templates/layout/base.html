@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Spa Management{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  {% block header %}
+    {% include 'layout/header.html' %}
+  {% endblock %}
+
+  <div class="container flex-fill">
+    {% block content %}{% endblock %}
+  </div>
+
+  {% block footer %}
+    {% include 'layout/footer.html' %}
+  {% endblock %}
+</body>
+
+</html>
