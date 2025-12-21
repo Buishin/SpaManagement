@@ -1,5 +1,4 @@
-
-from SpaManagement import db , app
+from SpaManagement import db, app
 from enum import Enum
 from datetime import datetime
 from flask_login import UserMixin
@@ -28,33 +27,57 @@ class User(BaseModel, UserMixin):
     active = db.Column(db.Boolean, default=True)
 
 
-class Appointment(BaseModel):
+class Service(BaseModel):
+    __tablename__ = 'service'
+
+    ten_dich_vu = db.Column(db.String(100), nullable=False)
+    gia = db.Column(db.Float, nullable=False)
+    mo_ta = db.Column(db.String(255))
+
+
+class Appointment(BaseModel):  # lich hen
     __tablename__ = 'appointment'
 
     thoi_gian = db.Column(db.DateTime, nullable=False)
     trang_thai = db.Column(db.String(50), default='Chờ xử lý')
 
     customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    customer_name = db.Column(db.String(100))
     staff_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
 
+    customer = db.relationship('User', foreign_keys=[customer_id], backref='appointments_as_customer')
+    staff = db.relationship('User', foreign_keys=[staff_id], backref='appointments_as_staff')
 
+    services = db.relationship('AppointmentService', backref='appointment', lazy=True)
+class AppointmentService(BaseModel):
+    __tablename__ = 'appointment_service'
+
+    appointment_id = db.Column(
+        db.Integer,
+        db.ForeignKey('appointment.id'),
+        nullable=False
+    )
+
+    service_id = db.Column(
+        db.Integer,
+        db.ForeignKey('service.id'),
+        nullable=False
+    )
+    service = db.relationship('Service')
 class ServiceForm(BaseModel):
     __tablename__ = 'service_form'
 
+    duration = db.Column(db.String(50), nullable=False)
     ghi_chu = db.Column(db.String(255))
-    phan_hoi = db.Column(db.String(255))
-
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointment.id'), nullable=False)
 
 
-class Invoice(BaseModel):
+class Invoice(BaseModel):  # hoadon
     __tablename__ = 'invoice'
 
-    gia_mua = db.Column(db.Float, nullable=False)
     vat = db.Column(db.Float, nullable=False)
     tong_tien = db.Column(db.Float, nullable=False)
-    ngay_lap = db.Column(db.DateTime, default=datetime.now)
-
+    giam_gia =db.Column(db.Float, nullable=False)
     service_form_id = db.Column(db.Integer, db.ForeignKey('service_form.id'), nullable=False)
 
 
@@ -65,34 +88,7 @@ class Regulation(BaseModel):
     giam_gia_mac_dinh = db.Column(db.Float)
     vat_mac_dinh = db.Column(db.Float)
 
-
-# if __name__ == '__main__':
-#     with app.app_context():
-#         db.create_all()
-#
-#         if not User.query.first():
-#             admin = User(
-#                 name='Admin',
-#                 username='admin',
-#                 password=hashlib.md5('123456'.encode()).hexdigest(),
-#                 role=UserRole.ADMIN
-#             )
-#
-#             staff = User(
-#                 name='Nguyễn Hồng',
-#                 username='staff01',
-#                 password=hashlib.md5('123456'.encode()).hexdigest(),
-#                 role=UserRole.STAFF
-#             )
-#
-#             customer = User(
-#                 name='Trần Thu Hằng',
-#                 username='customer01',
-#                 password=hashlib.md5('123456'.encode()).hexdigest(),
-#                 role=UserRole.CUSTOMER
-#             )
-#
-#             rule = Regulation()
-#
-#             db.session.add_all([admin, staff, customer, rule])
-#             db.session.commit()
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True)

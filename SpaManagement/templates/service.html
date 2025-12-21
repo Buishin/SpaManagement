@@ -1,0 +1,45 @@
+{% extends 'layout/base.html' %}
+{% block title %}Phiếu dịch vụ{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h4> Phiếu dịch vụ</h4>
+
+    {% if err_msg %}
+    <div class="alert alert-danger">{{ err_msg }}</div>
+    {% endif %}
+
+    <p><b>Khách hàng:</b>
+        {% if appointment.customer %}
+            {{ appointment.customer.name }}
+        {% else %}
+            {{ appointment.customer_name }}
+        {% endif %}
+    </p>
+
+    <p><b>Nhân viên:</b>
+        {{ appointment.staff.name if appointment.staff else '-' }}
+    </p>
+
+    <hr>
+
+    <h5>Dịch vụ đã thực hiện</h5>
+    <hr>
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label">Thời lượng</label>
+            <input type="text" name="duration" class="form-control"
+                   placeholder="Ví dụ: 60 phút">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ghi chú</label>
+            <textarea name="ghi_chu" class="form-control" rows="3"></textarea>
+        </div>
+
+        <button class="btn btn-success">Hoàn tất dịch vụ</button>
+        <a href="/appointments" class="btn btn-secondary">Quay lại</a>
+    </form>
+</div>
+{% endblock %}

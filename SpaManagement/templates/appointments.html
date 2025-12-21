@@ -1,0 +1,95 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lịch hẹn{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>📅 Lịch Hẹn</h3>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>Khách hàng</th>
+            <th>Dịch vụ</th>
+            <th>Nhân viên</th>
+            <th>Thời gian</th>
+            <th>Trạng thái</th>
+            <th>cập nhật</th>
+            {% if current_user.role in ['STAFF', 'ADMIN'] %}
+
+            {% endif %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for appt in appointments %}
+        <tr>
+            <td>
+                {% if appt.customer %}
+                {{ appt.customer.name }}
+                {% else %}
+                {{ appt.customer_name }}
+                {% endif %}
+            </td>
+
+            <td>
+                {% for aps in appt.services %}
+                {{ aps.service.ten_dich_vu }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+
+            <td>{{ appt.staff.name if appt.staff else '-' }}</td>
+            <td>{{ appt.thoi_gian.strftime('%Y-%m-%d %H:%M') }}</td>
+
+            <td>{{appt.trang_thai}}</td>
+            {% if current_user.role.name in ['STAFF', 'ADMIN'] %}
+            <td style="min-width: 220px;">
+                <form method="post"
+                      action="{{ url_for('update_appointment_status', appointment_id=appt.id) }}">
+
+                    <!-- Trạng thái -->
+                    <select name="trang_thai"
+                            class="form-select form-select-sm mb-1"
+                            style="width: 150px;">
+                        <option value="đã xác nhận" {% if appt.trang_thai=='đã xác nhận
+                        ' %}selected{% endif %}>Đã xác nhận</option>
+                        <option value="đang thực hiện" {% if appt.trang_thai=='đang thực hiện
+                        ' %}selected{% endif %}>Đang thực hiện</option>
+                        <option value="hoàn thành" {% if appt.trang_thai=='hoàn thành
+                        ' %}selected{% endif %}>Hoàn thành</option>
+                        <option value="hủy" {% if appt.trang_thai=='hủy' %}selected{% endif %}>Hủy</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary w-100">✔</button>
+                    <select name="staff_id"
+                            class="form-select form-select-sm mb-1"
+                            style="width: 150px;">
+                        <option value="">-- Nhân viên --</option>
+                        {% for staff in staffs %}
+                        <option value="{{ staff.id }}"
+                                {% if appt.staff and appt.staff.id== staff.id %}selected{% endif %}>
+                            {{ staff.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="btn btn-sm btn-primary w-100">✔</button>
+
+                    <a href="{{ url_for('create_service_form', appointment_id=appt.id) }}"
+                       class="btn btn-sm btn-success">
+                        Lập phiếu
+                    </a>
+                    <a href="{{ url_for('view_service_form', appointment_id=appt.id) }}"
+                       class="btn btn-sm btn-info mt-1"
+                       {% if not appt.services or appt.trang_thai !='hoàn thành' %}disabled{% endif %}>
+                        Xem phiếu
+                    </a>
+                </form>
+            </td>
+            {% else %}
+            <td>{{ appt.trang_thai }}</td>
+            <td>-</td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
